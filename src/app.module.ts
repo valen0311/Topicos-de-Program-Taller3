@@ -15,7 +15,7 @@ import { TareasModule } from './tareas/tareas.module.js';
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
-      playground: false,
+      csrfPrevention: false,
     }),
     UsuariosModule,
     ProyectosModule,
