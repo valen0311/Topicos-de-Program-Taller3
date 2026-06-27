@@ -1,98 +1,227 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Sistema de Gestión de Tareas — API GraphQL
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Servidor desarrollado en **NestJS** que expone una API **GraphQL** para la gestión de tareas dentro de proyectos de desarrollo de software. Implementa un CRUD completo de `Tarea`, `Usuario` y `Proyecto`, con persistencia en archivos JSON, validación de datos, manejo de errores y logging mediante Programación Orientada a Aspectos (AOP).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tecnologías utilizadas
 
-## Description
+- **NestJS** 11
+- **GraphQL** (code-first) con **Apollo Server** v5
+- **lowdb** v7 — persistencia en archivos JSON
+- **class-validator** / **class-transformer** — validación de datos
+- **TypeScript** 5.9
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## Instalación
 
 ```bash
-$ npm install
+git clone https://github.com/valen0311/Topicos-de-Program-Taller3.git
+cd Topicos-de-Program-Taller3
+npm install
 ```
 
-## Compile and run the project
+## Ejecución
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run start:dev
 ```
 
-## Run tests
+El servidor levanta por defecto en `http://localhost:3000/graphql`.
 
-```bash
-# unit tests
-$ npm run test
+## Estructura del proyecto
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```
+src/
+  common/
+    filters/          # Exception Filter (manejo de errores GraphQL)
+    interceptors/      # Logging Interceptor
+  usuarios/
+    dto/               # Inputs de creación/actualización
+    models/            # ObjectType de Usuario
+    usuarios.module.ts
+    usuarios.repository.ts
+    usuarios.service.ts
+    usuarios.resolver.ts
+  proyectos/           # Misma estructura que usuarios/
+  tareas/
+    dto/
+    enums/             # EstadoTarea
+    models/
+    tareas.module.ts
+    tareas.repository.ts
+    tareas.service.ts
+    tareas.resolver.ts
+data/
+  usuarios.json
+  proyectos.json
+  tareas.json
 ```
 
-## Deployment
+## Modelo de datos
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Tarea
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `id` | ID | Identificador único (UUID) |
+| `titulo` | String | Título de la tarea |
+| `descripcion` | String | Descripción detallada |
+| `estado` | EstadoTarea | `BACKLOG`, `POR_HACER`, `EN_PROGRESO`, `COMPLETADA` |
+| `etiquetas` | [String] | Arreglo dinámico de etiquetas |
+| `fechaCreacion` | Date | Fecha de creación (autogenerada) |
+| `usuarioId` | ID | Referencia al usuario asignado |
+| `proyectoId` | ID | Referencia al proyecto |
+| `usuarioAsignado` | Usuario | Resuelto vía field resolver |
+| `proyecto` | Proyecto | Resuelto vía field resolver |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+## Ejemplos de uso
+
+### Crear un usuario
+
+```graphql
+mutation {
+  crearUsuario(datos: { nombre: "Valentina", correo: "valentina@example.com" }) {
+    id
+    nombre
+    correo
+  }
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Crear un proyecto
 
-## Resources
+```graphql
+mutation {
+  crearProyecto(datos: { nombre: "Dream Legacy", descripcion: "Sistema de gestión" }) {
+    id
+    nombre
+  }
+}
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+### Crear una tarea
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```graphql
+mutation {
+  crearTarea(datos: {
+    titulo: "Implementar login"
+    descripcion: "Crear pantalla de autenticación"
+    usuarioId: "<id-de-usuario>"
+    proyectoId: "<id-de-proyecto>"
+  }) {
+    id
+    titulo
+    estado
+    fechaCreacion
+  }
+}
+```
 
-## Support
+### Consultar todas las tareas
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```graphql
+query {
+  tareas {
+    id
+    titulo
+    estado
+  }
+}
+```
 
-## Stay in touch
+### Consultar una tarea con sus relaciones
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```graphql
+query {
+  tarea(id: "<id-de-tarea>") {
+    titulo
+    estado
+    usuarioAsignado {
+      nombre
+      correo
+    }
+    proyecto {
+      nombre
+      descripcion
+    }
+  }
+}
+```
 
-## License
+### Actualizar título y/o descripción
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```graphql
+mutation {
+  actualizarTarea(id: "<id-de-tarea>", cambios: { titulo: "Nuevo título" }) {
+    id
+    titulo
+  }
+}
+```
+
+### Cambiar el estado de una tarea
+
+```graphql
+mutation {
+  cambiarEstadoTarea(id: "<id-de-tarea>", estado: EN_PROGRESO) {
+    id
+    estado
+  }
+}
+```
+
+### Actualizar etiquetas
+
+```graphql
+mutation {
+  actualizarEtiquetasTarea(id: "<id-de-tarea>", etiquetas: ["backend", "urgente"]) {
+    id
+    etiquetas
+  }
+}
+```
+
+### Reasignar usuario responsable
+
+```graphql
+mutation {
+  asignarUsuarioTarea(id: "<id-de-tarea>", usuarioId: "<id-de-usuario>") {
+    id
+    usuarioAsignado {
+      nombre
+    }
+  }
+}
+```
+
+### Eliminar una tarea
+
+```graphql
+mutation {
+  eliminarTarea(id: "<id-de-tarea>")
+}
+```
+
+Las entidades `Usuario` y `Proyecto` exponen el mismo conjunto de operaciones CRUD (`crearUsuario`/`crearProyecto`, `usuarios`/`proyectos`, `usuario`/`proyecto`, `actualizarUsuario`/`actualizarProyecto`, `eliminarUsuario`/`eliminarProyecto`).
+
+## Arquitectura y AOP
+
+El proyecto aplica Programación Orientada a Aspectos mediante los mecanismos nativos de NestJS:
+
+- **Pipes** (`ValidationPipe` global): valida automáticamente todos los DTOs de entrada según las reglas declaradas con `class-validator`.
+- **Interceptors** (`LoggingInterceptor`): registra cada operación GraphQL ejecutada junto con su tiempo de respuesta.
+- **Filters** (`GraphQLExceptionFilter`): traduce las excepciones HTTP de NestJS a códigos de error GraphQL específicos (`NOT_FOUND`, `BAD_REQUEST`, etc.) y los registra en el log.
+
+Estos tres componentes se aplican globalmente desde `main.ts`, separando las incumbencias transversales (validación, logging, manejo de errores) de la lógica de negocio de cada módulo.
+
+## Persistencia
+
+Los datos se almacenan en archivos JSON independientes por entidad (`data/usuarios.json`, `data/proyectos.json`, `data/tareas.json`), gestionados mediante **lowdb**. Las relaciones entre entidades (`Tarea` → `Usuario`, `Tarea` → `Proyecto`) se modelan por identificador (`usuarioId`, `proyectoId`) y se resuelven bajo demanda mediante field resolvers de GraphQL (`@ResolveField()`), evitando duplicación de datos.
+
+## Flujo de ramas (GitFlow)
+
+- `main`: rama estable, contiene el código evaluable.
+- `develop`: rama de integración.
+- `feature/*`: una rama por unidad funcional (setup, modelos de dominio, CRUD de cada entidad, AOP).
+
+## Autor
+
+Valentina — Taller 3, Tópicos de Programación.
