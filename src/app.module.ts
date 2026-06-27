@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { AppResolver } from './app.resolver';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { ProyectosModule } from './proyectos/proyectos.module.js';
+import { TareasModule } from './tareas/tareas.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ProyectosModule } from './proyectos/proyectos.module.js';
     }),
     UsuariosModule,
     ProyectosModule,
+    TareasModule,
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
