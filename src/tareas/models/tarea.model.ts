@@ -11,33 +11,33 @@ import { EstadoTarea } from '../enums/estado-tarea.enum.js';
 export class Tarea {
   /** Identificador único de la tarea. */
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   /** Título descriptivo y breve de la tarea. */
   @Field()
-  titulo: string;
+  titulo!: string;
 
   /** Descripción detallada del trabajo a realizar. */
   @Field()
-  descripcion: string;
+  descripcion!: string;
 
   /** Estado actual dentro del flujo de trabajo. */
   @Field(() => EstadoTarea)
-  estado: EstadoTarea;
+  estado!: EstadoTarea;
 
   /** Conjunto de etiquetas asociadas a la tarea (arreglo dinámico de strings). */
   @Field(() => [String])
-  etiquetas: string[];
+  etiquetas!: string[];
 
   /** Fecha en la que se creó la tarea. */
   @Field()
-  fechaCreacion: Date;
+  fechaCreacion!: Date;
 
   /** Identificador del usuario responsable de la tarea. */
   @Field(() => ID)
-  usuarioId: string;
+  usuarioId!: string;
 
   /** Identificador del proyecto al que pertenece la tarea. */
   @Field(() => ID)
-  proyectoId: string;
+  proyectoId!: string;
 }

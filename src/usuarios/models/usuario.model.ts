@@ -8,13 +8,13 @@ import { Field, ID, ObjectType } from '@nestjs/graphql';
 export class Usuario {
   /** Identificador único del usuario. */
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   /** Nombre completo del usuario. */
   @Field()
-  nombre: string;
+  nombre!: string;
 
   /** Correo electrónico del usuario. */
   @Field()
-  correo: string;
+  correo!: string;
 }
