@@ -218,7 +218,7 @@ Los datos se almacenan en archivos JSON independientes por entidad (`data/usuari
 
 ## Flujo de ramas (GitFlow)
 
-- `main`: rama estable, contiene el código evaluable.
+- `main`: rama estable, contiene el código evaluable (sincronizada con `develop`).
 - `develop`: rama de integración.
 - `feature/*`: una rama por unidad funcional (setup, modelos de dominio, CRUD de cada entidad, AOP).
 

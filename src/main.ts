@@ -4,6 +4,18 @@ import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor.js';
 import { GraphQLExceptionFilter } from './common/filters/graphql-exception.filter.js';
 
+/**
+ * Punto de entrada del servidor. Crea la aplicación Nest a partir de
+ * `AppModule` y registra los componentes transversales (AOP) que se
+ * aplican a toda la API GraphQL:
+ * - `ValidationPipe` global: valida y transforma los inputs contra
+ *   sus decoradores de `class-validator`, rechazando campos no
+ *   declarados (`whitelist`/`forbidNonWhitelisted`).
+ * - `LoggingInterceptor` global: loguea cada query/mutation ejecutada
+ *   junto con su duración.
+ * - `GraphQLExceptionFilter` global: traduce las excepciones HTTP
+ *   lanzadas en los resolvers a errores GraphQL con código de extensión.
+ */
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 

@@ -10,11 +10,11 @@ export class CrearProyectoInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  nombre: string;
+  nombre!: string;
 
   /** Descripción general del propósito del proyecto. */
   @Field()
   @IsString()
   @IsNotEmpty()
-  descripcion: string;
+  descripcion!: string;
 }
