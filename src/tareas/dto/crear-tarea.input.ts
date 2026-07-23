@@ -11,13 +11,13 @@ export class CrearTareaInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  titulo: string;
+  titulo!: string;
 
   /** Descripción detallada del trabajo a realizar. */
   @Field()
   @IsString()
   @IsNotEmpty()
-  descripcion: string;
+  descripcion!: string;
 
   /** Estado inicial de la tarea (opcional, por defecto Backlog). */
   @Field(() => EstadoTarea, { nullable: true })
@@ -34,10 +34,10 @@ export class CrearTareaInput {
   /** Identificador del usuario responsable de la tarea. */
   @Field(() => ID)
   @IsUUID()
-  usuarioId: string;
+  usuarioId!: string;
 
   /** Identificador del proyecto al que pertenece la tarea. */
   @Field(() => ID)
   @IsUUID()
-  proyectoId: string;
+  proyectoId!: string;
 }

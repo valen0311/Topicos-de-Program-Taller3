@@ -10,10 +10,10 @@ export class CrearUsuarioInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  nombre: string;
+  nombre!: string;
 
   /** Correo electrónico del usuario. */
   @Field()
   @IsEmail()
-  correo: string;
+  correo!: string;
 }

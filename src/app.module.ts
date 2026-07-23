@@ -9,6 +9,12 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { ProyectosModule } from './proyectos/proyectos.module.js';
 import { TareasModule } from './tareas/tareas.module.js';
 
+/**
+ * Módulo raíz de la aplicación. Registra el `GraphQLModule` en modo
+ * code-first con `ApolloDriver` (genera `schema.gql` automáticamente
+ * a partir de los decoradores del dominio) e importa los módulos de
+ * Usuario, Proyecto y Tarea que componen la API.
+ */
 @Module({
   imports: [
     GraphQLModule.forRoot<ApolloDriverConfig>({
