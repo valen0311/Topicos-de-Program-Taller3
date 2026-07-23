@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
+import type { Low } from 'lowdb';
 import { Proyecto } from './models/proyecto.model.js';
 
 /**
@@ -17,7 +18,7 @@ interface ProyectosData {
  */
 @Injectable()
 export class ProyectosRepository implements OnModuleInit {
-  private db: any;
+  private db!: Low<ProyectosData>;
 
   /**
    * Inicializa la conexión con el archivo JSON al arrancar el módulo.

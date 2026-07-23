@@ -8,13 +8,13 @@ import { Field, ID, ObjectType } from '@nestjs/graphql';
 export class Proyecto {
   /** Identificador único del proyecto. */
   @Field(() => ID)
-  id: string;
+  id!: string;
 
   /** Nombre del proyecto. */
   @Field()
-  nombre: string;
+  nombre!: string;
 
   /** Descripción general del propósito del proyecto. */
   @Field()
-  descripcion: string;
+  descripcion!: string;
 }

@@ -1,16 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ProyectosRepository } from './proyectos.repository.js';
 import { Proyecto } from './models/proyecto.model.js';
 import { CrearProyectoInput } from './dto/crear-proyecto.input.js';
 import { ActualizarProyectoInput } from './dto/actualizar-proyecto.input.js';
+import { TareasService } from '../tareas/tareas.service.js';
 
 /**
  * Contiene la lógica de negocio relacionada con la gestión de proyectos.
- * Delega la persistencia de datos al ProyectosRepository.
+ * Delega la persistencia de datos al ProyectosRepository. Depende de
+ * TareasService (mediante forwardRef, por la dependencia circular entre
+ * módulos) para verificar integridad referencial antes de eliminar.
  */
 @Injectable()
 export class ProyectosService {
-  constructor(private readonly proyectosRepository: ProyectosRepository) {}
+  constructor(
+    private readonly proyectosRepository: ProyectosRepository,
+    @Inject(forwardRef(() => TareasService))
+    private readonly tareasService: TareasService,
+  ) {}
 
   /**
    * Obtiene la lista completa de proyectos registrados.
@@ -63,18 +70,23 @@ export class ProyectosService {
   }
 
   /**
-   * Elimina un proyecto del sistema.
+   * Elimina un proyecto del sistema, siempre que no tenga tareas
+   * asociadas actualmente.
    * @param id Identificador del proyecto a eliminar.
    * @returns true si la eliminación fue exitosa.
    * @throws NotFoundException si el proyecto no existe.
+   * @throws ConflictException si el proyecto tiene tareas asociadas.
    */
   async eliminar(id: string): Promise<boolean> {
-    const seElimino = await this.proyectosRepository.eliminar(id);
+    await this.obtenerPorId(id);
 
-    if (!seElimino) {
-      throw new NotFoundException(`No se encontró el proyecto con id ${id}`);
+    const tieneTareasAsociadas = await this.tareasService.existeTareaAsociadaAProyecto(id);
+    if (tieneTareasAsociadas) {
+      throw new ConflictException(
+        `No se puede eliminar el proyecto con id ${id} porque tiene tareas asociadas`,
+      );
     }
 
-    return seElimino;
+    return this.proyectosRepository.eliminar(id);
   }
 }
