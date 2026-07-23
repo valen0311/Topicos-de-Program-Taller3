@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { TareasRepository } from './tareas.repository.js';
 import { Tarea } from './models/tarea.model.js';
 import { EstadoTarea } from './enums/estado-tarea.enum.js';
@@ -11,13 +11,17 @@ import { ProyectosService } from '../proyectos/proyectos.service.js';
  * Contiene la lógica de negocio relacionada con la gestión de tareas.
  * Delega la persistencia de datos al TareasRepository, y valida la
  * existencia de usuarios y proyectos referenciados a través de sus
- * respectivos services.
+ * respectivos services. Usa forwardRef para inyectar UsuariosService
+ * y ProyectosService porque ambos, a su vez, dependen de TareasService
+ * para verificar integridad referencial antes de eliminar.
  */
 @Injectable()
 export class TareasService {
   constructor(
     private readonly tareasRepository: TareasRepository,
+    @Inject(forwardRef(() => UsuariosService))
     private readonly usuariosService: UsuariosService,
+    @Inject(forwardRef(() => ProyectosService))
     private readonly proyectosService: ProyectosService,
   ) {}
 
@@ -115,6 +119,26 @@ export class TareasService {
   async asignarUsuario(id: string, usuarioId: string): Promise<Tarea> {
     await this.usuariosService.obtenerPorId(usuarioId);
     return this.aplicarCambiosYRetornar(id, { usuarioId });
+  }
+
+  /**
+   * Indica si existe alguna tarea asignada a un usuario dado. Lo usa
+   * UsuariosService para impedir eliminar usuarios con tareas activas.
+   * @param usuarioId Identificador del usuario.
+   * @returns true si el usuario tiene al menos una tarea asignada.
+   */
+  async existeTareaAsignadaAUsuario(usuarioId: string): Promise<boolean> {
+    return this.tareasRepository.existeAsignadaAUsuario(usuarioId);
+  }
+
+  /**
+   * Indica si existe alguna tarea asociada a un proyecto dado. Lo usa
+   * ProyectosService para impedir eliminar proyectos con tareas activas.
+   * @param proyectoId Identificador del proyecto.
+   * @returns true si el proyecto tiene al menos una tarea asociada.
+   */
+  async existeTareaAsociadaAProyecto(proyectoId: string): Promise<boolean> {
+    return this.tareasRepository.existeAsociadaAProyecto(proyectoId);
   }
 
   /**
