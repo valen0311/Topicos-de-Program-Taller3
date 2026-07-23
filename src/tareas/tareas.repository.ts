@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
+import type { Low } from 'lowdb';
 import { Tarea } from './models/tarea.model.js';
 
 /**
@@ -17,7 +18,7 @@ interface TareasData {
  */
 @Injectable()
 export class TareasRepository implements OnModuleInit {
-  private db: any;
+  private db!: Low<TareasData>;
 
   /**
    * Inicializa la conexión con el archivo JSON al arrancar el módulo.
@@ -92,6 +93,26 @@ export class TareasRepository implements OnModuleInit {
 
     await this.db.write();
     return this.db.data.tareas[indice];
+  }
+
+  /**
+   * Verifica si existe al menos una tarea asignada a un usuario dado.
+   * @param usuarioId Identificador del usuario.
+   * @returns true si alguna tarea referencia a ese usuario.
+   */
+  async existeAsignadaAUsuario(usuarioId: string): Promise<boolean> {
+    await this.db.read();
+    return this.db.data.tareas.some((tarea) => tarea.usuarioId === usuarioId);
+  }
+
+  /**
+   * Verifica si existe al menos una tarea asociada a un proyecto dado.
+   * @param proyectoId Identificador del proyecto.
+   * @returns true si alguna tarea referencia a ese proyecto.
+   */
+  async existeAsociadaAProyecto(proyectoId: string): Promise<boolean> {
+    await this.db.read();
+    return this.db.data.tareas.some((tarea) => tarea.proyectoId === proyectoId);
   }
 
   /**
